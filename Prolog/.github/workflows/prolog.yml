@@ -1,0 +1,21 @@
+name: Prolog tests
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y swi-prolog-nox
+      - name: Run tests and save transcript
+        shell: bash
+        run: |
+          set -o pipefail
+          { swipl --version; swipl -g run_tests -t halt tests.pl; } 2>&1 | tee test-results.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prolog-test-results
+          path: test-results.txt
